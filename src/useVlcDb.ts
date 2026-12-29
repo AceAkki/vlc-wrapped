@@ -1,17 +1,16 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useState } from "react";
 import initSqlJs, {
   type Database,
   type BindParams,
   type SqlValue,
   type SqlJsStatic,
-} from 'sql.js';
-
+} from "sql.js";
 
 let SQLPromise: Promise<SqlJsStatic> | null = null;
 
 function getSQL(): Promise<SqlJsStatic> {
   if (!SQLPromise) {
-   SQLPromise = initSqlJs({ locateFile: () => '/sql-wasm.wasm' });
+    SQLPromise = initSqlJs({ locateFile: () => "/sql-wasm.wasm" });
   }
   return SQLPromise;
 }
@@ -38,13 +37,13 @@ export function useVlcDb(): UseVlcDbResult {
       const buf = await file.arrayBuffer();
 
       const magic = new TextDecoder().decode(new Uint8Array(buf, 0, 16));
-      if (!magic.startsWith('SQLite format 3')) {
-        throw new Error('Not a SQLite database file.');
+      if (!magic.startsWith("SQLite format 3")) {
+        throw new Error("Not a SQLite database file.");
       }
 
       const database = new SQL.Database(new Uint8Array(buf));
       const res = database.exec(
-        "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name"
+        "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name",
       );
       const names = res[0]?.values.map((v) => String(v[0])) ?? [];
       setTables(names);
@@ -66,7 +65,7 @@ export function useVlcDb(): UseVlcDbResult {
 export function queryAll<T = Row>(
   db: Database,
   sql: string,
-  params?: BindParams
+  params?: BindParams,
 ): T[] {
   const stmt = db.prepare(sql);
   const hasParams =
