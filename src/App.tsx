@@ -87,9 +87,14 @@ export default function App() {
         <strong className="brand">VLC <b>Wrapped</b> {data?.year}</strong>
         <nav className="seg">{(['cards', 'tracks', 'artists'] as const).map(v => <button key={v} aria-pressed={view === v} onClick={() => setView(v)}>{{ cards: 'Cards', tracks: 'All tracks', artists: 'Artists' }[v]}</button>)}</nav>
         <div className="actions">
-          {picker}
-          <button className="btn" onClick={() => save(JSON.stringify({ rows: tracks }), 'wrapped.json')}>Export JSON</button>
-          {dbFile && <button className="btn" onClick={clean}>Updated .db</button>}
+          <details className="menu">
+            <summary className="btn">File ▾</summary>
+            <div onClick={e => e.currentTarget.parentElement!.removeAttribute('open')}>
+              {picker}
+              <button className="btn" onClick={() => save(JSON.stringify({ rows: tracks }), 'wrapped.json')}>Export JSON</button>
+              {dbFile && <button className="btn" onClick={clean}>Download updated .db</button>}
+            </div>
+          </details>
         </div>
       </header>
       {message && <p className="status" role="status">{message}</p>}
@@ -97,7 +102,7 @@ export default function App() {
         : view === 'tracks' ? <Explorer tracks={tracks} filters={filters} onChange={f => { setFilters(f); update({ artistCardIdx: 0 }); }} />
         : !data ? <p className="status">No tracks match your filters. Change them under All tracks.</p> : (
         <main className="studio">
-          <nav className="cards">{CATEGORIES.map((c: any) => <button key={c.id} aria-pressed={options.category === c.id} onClick={() => update({ category: c.id })}>{c.label}</button>)}</nav>
+          <nav className="cards">{CATEGORIES.map((c: any) => <button key={c.id} aria-pressed={options.category === c.id} onClick={() => update({ category: c.id })}>{c.label.replace(/^\d+\s*/, '')}</button>)}</nav>
           <div className="stage">
             <canvas ref={canvas} />
             <div>

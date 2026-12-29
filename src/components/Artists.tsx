@@ -21,8 +21,9 @@ export function Artists({ artists, aliases, onChange }: Props) {
   return (
     <main className="explorer">
       {targets.length > 0 && <><h2>Your merges</h2><ul>{targets.map(t => <li key={t} className="row"><span><b>{t}</b><small> ← {Object.keys(aliases).filter(k => aliases[k] === t && k !== t.toLowerCase()).join(', ')}</small></span><button className="btn" onClick={() => undo(t)}>Undo</button></li>)}</ul></>}
-      <h2>Possible typos ({groups.length}). Tap the correct spelling to merge the group into it.</h2>
-      <ul>{groups.map(g => <li key={g[0]} className="row"><div>{g.map(n => <button key={n} className="btn" onClick={() => merge(g, n)}>{n} <small>{plays.get(n)}</small></button>)}</div></li>)}</ul>
+      <h2>Possible typos · {groups.length}</h2>
+      <p className="hint">Tap the correct spelling. Every other name in that card merges into it.</p>
+      <div className="groups">{groups.map(g => <div key={g[0]} className="group">{g.map(n => <button key={n} onClick={() => merge(g, n)}><span>{n}</span><small>{plays.get(n)} plays</small></button>)}</div>)}</div>
       <h2>Merge by hand</h2>
       <div className="toolbar">
         <input type="search" placeholder="Search artists" value={query} onChange={e => setQuery(e.target.value)} />

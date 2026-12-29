@@ -207,6 +207,19 @@ function drawWrapped(ctx, text, x, y, maxW, maxH, size, weight, family) {
   }
   lines.forEach((l, i) => drawTruncated(ctx, l, x, y + size + i * size * 1.08, maxW));
 }
+// Largest size (with wrapping) that fits the box, vertically centred
+function drawName(ctx, text, x, top, maxW, boxH, maxSize, minSize, family) {
+  let size = Math.round(Math.max(maxSize, minSize)), lines;
+  for (;; size -= 1) {
+    ctx.font = `900 ${size}px ${family}`;
+    lines = wrapLines(ctx, text, maxW);
+    if (size <= minSize || (lines.length * size * 1.12 <= boxH && lines.every(l => ctx.measureText(l).width <= maxW))) break;
+  }
+  const fit = Math.max(1, Math.floor(boxH / (size * 1.12)));
+  if (lines.length > fit) lines = [...lines.slice(0, fit - 1), lines.slice(fit - 1).join(' ')];
+  const y = top + (boxH - lines.length * size * 1.12) / 2 + size * 0.92;
+  lines.forEach((l, i) => drawTruncated(ctx, l, x, y + i * size * 1.12, maxW));
+}
 function fitText(ctx, text, maxW, startSize, minSize, weight, family) {
   let size = startSize;
   while (size > minSize) {
@@ -376,10 +389,8 @@ function renderCard(canvas, categoryId, fmtOverride = undefined) {
       ctx.fillText(r.stat, w - m - pPad, ry + rowH * 0.26);
       ctx.textAlign = "left";
 
-      const vs = fitText(ctx, r.val.toUpperCase(), innerW - pPad * 2, Math.round(rowH * 0.46), 24, "900", display);
       ctx.fillStyle = t.ink;
-      ctx.font = `900 ${vs}px ${display}`;
-      drawTruncated(ctx, r.val.toUpperCase(), m + pPad, ry + rowH * 0.80, innerW - pPad * 2);
+      drawName(ctx, r.val.toUpperCase(), m + pPad, ry + rowH * 0.32, innerW - pPad * 2, rowH * 0.64, rowH * 0.42, 18, display);
     });
 
     // Middle 14%: High-contrast telemetry strip
@@ -449,10 +460,8 @@ function renderCard(canvas, categoryId, fmtOverride = undefined) {
         ctx.fillText(String(ri + 1).padStart(2, "0"), cx + 20, iy);
 
         const maxTW = cW - 66;
-        const fs = fitText(ctx, item, maxTW, Math.round(Math.min(rStep * 0.28, 22)), 12, "800", display);
         ctx.fillStyle = t.ink;
-        ctx.font = `800 ${fs}px ${display}`;
-        drawTruncated(ctx, item, cx + 52, iy, maxTW);
+        drawName(ctx, item, cx + 52, iy - rStep * 0.55, cW - 66, rStep * 0.94, 24, 13, display);
       });
     });
   } else if (categoryId === "minutes") {
@@ -798,11 +807,9 @@ function renderCard(canvas, categoryId, fmtOverride = undefined) {
       ctx.textAlign = "left";
 
       const leftX = m + pPad + numSize * 1.75;
-      const maxTW = innerW - (leftX - m) - 210;
-      const ns = fitText(ctx, e.name.toUpperCase(), maxTW, Math.round(Math.min(step * (step < 60 ? 0.5 : 0.34), 34)), 12, "900", display);
+      const maxTW = innerW - (leftX - m) - ctx.measureText(e.right).width - pPad - 24;
       ctx.fillStyle = t.ink;
-      ctx.font = `900 ${ns}px ${display}`;
-      drawTruncated(ctx, e.name.toUpperCase(), leftX, ry + step * 0.62, maxTW);
+      drawName(ctx, e.name.toUpperCase(), leftX, ry + 3, maxTW, step - 6, Math.min(step * 0.45, 36), Math.min(18, step * 0.4), display);
     });
   }
 
