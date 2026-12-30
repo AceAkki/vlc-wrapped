@@ -2,7 +2,7 @@
 
 Turn your VLC listening history into shareable year-end cards.
 
-**Live app:** [YOUR-SITE-NAME.netlify.app](https://YOUR-SITE-NAME.netlify.app) *(placeholder: replace after deploying)*
+**Live app:** [https://vlcwrapped.netlify.app/](https://vlcwrapped.netlify.app/) 
 
 ---
 
